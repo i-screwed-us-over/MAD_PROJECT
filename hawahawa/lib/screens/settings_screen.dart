@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hawahawa/constants/colors.dart';
 import 'package:hawahawa/providers/settings_provider.dart';
+import 'package:hawahawa/providers/location_provider.dart';
 import 'package:hawahawa/widgets/scene_panel.dart';
+import 'package:hawahawa/screens/map_picker_screen.dart';
+import 'package:hawahawa/screens/search_location_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -46,7 +49,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           'Celsius (°C)',
                           settings.tempUnit == 0,
-                          () => ref.read(settingsProvider.notifier).setTempUnit(0),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setTempUnit(0),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -55,7 +60,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           'Fahrenheit (°F)',
                           settings.tempUnit == 1,
-                          () => ref.read(settingsProvider.notifier).setTempUnit(1),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setTempUnit(1),
                         ),
                       ),
                     ],
@@ -91,7 +98,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           'm/s',
                           settings.windSpeedUnit == 0,
-                          () => ref.read(settingsProvider.notifier).setWindSpeedUnit(0),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setWindSpeedUnit(0),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -100,7 +109,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           'km/h',
                           settings.windSpeedUnit == 1,
-                          () => ref.read(settingsProvider.notifier).setWindSpeedUnit(1),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setWindSpeedUnit(1),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -109,7 +120,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           'mph',
                           settings.windSpeedUnit == 2,
-                          () => ref.read(settingsProvider.notifier).setWindSpeedUnit(2),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setWindSpeedUnit(2),
                         ),
                       ),
                     ],
@@ -145,7 +158,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           'Kilometers',
                           settings.distanceUnit == 0,
-                          () => ref.read(settingsProvider.notifier).setDistanceUnit(0),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setDistanceUnit(0),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -154,7 +169,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           'Miles',
                           settings.distanceUnit == 1,
-                          () => ref.read(settingsProvider.notifier).setDistanceUnit(1),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setDistanceUnit(1),
                         ),
                       ),
                     ],
@@ -190,7 +207,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           '24 Hour',
                           settings.timeFormat == 0,
-                          () => ref.read(settingsProvider.notifier).setTimeFormat(0),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setTimeFormat(0),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -199,7 +218,9 @@ class SettingsScreen extends ConsumerWidget {
                           context,
                           '12 Hour (AM/PM)',
                           settings.timeFormat == 1,
-                          () => ref.read(settingsProvider.notifier).setTimeFormat(1),
+                          () => ref
+                              .read(settingsProvider.notifier)
+                              .setTimeFormat(1),
                         ),
                       ),
                     ],
@@ -232,21 +253,129 @@ class SettingsScreen extends ConsumerWidget {
                     context,
                     'Realtime Weather',
                     settings.backgroundMode == 0,
-                    () => ref.read(settingsProvider.notifier).setBackgroundMode(0),
+                    () => ref
+                        .read(settingsProvider.notifier)
+                        .setBackgroundMode(0),
                   ),
                   const SizedBox(height: 8),
                   _buildOptionButton(
                     context,
                     'Custom Gradient',
                     settings.backgroundMode == 1,
-                    () => ref.read(settingsProvider.notifier).setBackgroundMode(1),
+                    () => ref
+                        .read(settingsProvider.notifier)
+                        .setBackgroundMode(1),
                   ),
                   const SizedBox(height: 8),
                   _buildOptionButton(
                     context,
                     'Static Gradient',
                     settings.backgroundMode == 2,
-                    () => ref.read(settingsProvider.notifier).setBackgroundMode(2),
+                    () => ref
+                        .read(settingsProvider.notifier)
+                        .setBackgroundMode(2),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'LOCATION MANAGEMENT',
+            style: TextStyle(
+              color: kDarkAccent,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ScenePanel(
+            minWidth: double.infinity,
+            minHeight: 140,
+            showBorder: true,
+            borderWidth: 1,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final location = await ref
+                          .read(locationProvider.notifier)
+                          .requestGpsLocation();
+                      if (location != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Location updated: ${location.displayName}',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.location_on),
+                    label: const Text('Use GPS Location'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kDarkAccent,
+                      foregroundColor: kDarkText,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final location = await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const MapPickerScreen(),
+                        ),
+                      );
+                      if (location != null && context.mounted) {
+                        ref
+                            .read(locationProvider.notifier)
+                            .setLocation(location);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Location updated: ${location.displayName}',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.map),
+                    label: const Text('Select from Map'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kDarkAccent,
+                      foregroundColor: kDarkText,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final location = await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const SearchLocationScreen(),
+                        ),
+                      );
+                      if (location != null && context.mounted) {
+                        ref
+                            .read(locationProvider.notifier)
+                            .setLocation(location);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Location updated: ${location.displayName}',
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                    icon: const Icon(Icons.search),
+                    label: const Text('Search Location'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: kDarkAccent,
+                      foregroundColor: kDarkText,
+                    ),
                   ),
                 ],
               ),
@@ -269,11 +398,11 @@ class SettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
         decoration: BoxDecoration(
           color: selected
-              ? kDarkAccent.withOpacity(0.3)
-              : kDarkSecondary.withOpacity(0.5),
+              ? kDarkAccent.withValues(alpha: 0.3)
+              : kDarkSecondary.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: selected ? kDarkAccent : kDarkAccent.withOpacity(0.2),
+            color: selected ? kDarkAccent : kDarkAccent.withValues(alpha: 0.2),
             width: selected ? 2 : 1,
           ),
         ),
@@ -281,7 +410,7 @@ class SettingsScreen extends ConsumerWidget {
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? kDarkText : kDarkText.withOpacity(0.7),
+              color: selected ? kDarkText : kDarkText.withValues(alpha: 0.7),
               fontSize: 14,
               fontWeight: selected ? FontWeight.bold : FontWeight.normal,
             ),

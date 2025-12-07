@@ -29,7 +29,7 @@ class OnlinePresetsScreen extends ConsumerWidget {
                 children: [
                   Icon(
                     Icons.cloud_off,
-                    color: kDarkText.withOpacity(0.3),
+                    color: kDarkText.withValues(alpha: 0.3),
                     size: 64,
                   ),
                   const SizedBox(height: 16),
@@ -46,7 +46,7 @@ class OnlinePresetsScreen extends ConsumerWidget {
                     'Firebase authentication and cloud storage\nhave been removed from this build.\n\nUse the Customizer to create and save\nlocal weather presets instead.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: kDarkText.withOpacity(0.7),
+                      color: kDarkText.withValues(alpha: 0.7),
                       fontSize: 14,
                     ),
                   ),

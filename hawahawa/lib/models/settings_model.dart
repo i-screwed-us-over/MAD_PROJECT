@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class AppSettings {
   final int tempUnit;
   final int windSpeedUnit;
@@ -6,6 +8,8 @@ class AppSettings {
   final int backgroundMode;
   final int autoHideUIDelay;
   final int apiRefreshFrequency;
+  final String skyGradientTop;
+  final String skyGradientBottom;
 
   const AppSettings({
     this.tempUnit = 0,
@@ -15,6 +19,8 @@ class AppSettings {
     this.backgroundMode = 0,
     this.autoHideUIDelay = 5,
     this.apiRefreshFrequency = 15,
+    this.skyGradientTop = '1A0B2E',
+    this.skyGradientBottom = '8A2BE2',
   });
 
   AppSettings copyWith({
@@ -25,6 +31,8 @@ class AppSettings {
     int? backgroundMode,
     int? autoHideUIDelay,
     int? apiRefreshFrequency,
+    String? skyGradientTop,
+    String? skyGradientBottom,
   }) {
     return AppSettings(
       tempUnit: tempUnit ?? this.tempUnit,
@@ -34,6 +42,24 @@ class AppSettings {
       backgroundMode: backgroundMode ?? this.backgroundMode,
       autoHideUIDelay: autoHideUIDelay ?? this.autoHideUIDelay,
       apiRefreshFrequency: apiRefreshFrequency ?? this.apiRefreshFrequency,
+      skyGradientTop: skyGradientTop ?? this.skyGradientTop,
+      skyGradientBottom: skyGradientBottom ?? this.skyGradientBottom,
     );
+  }
+
+  Color getTopColor() {
+    try {
+      return Color(int.parse('FF' + skyGradientTop, radix: 16));
+    } catch (e) {
+      return const Color(0xFF1A0B2E);
+    }
+  }
+
+  Color getBottomColor() {
+    try {
+      return Color(int.parse('FF' + skyGradientBottom, radix: 16));
+    } catch (e) {
+      return const Color(0xFF8A2BE2);
+    }
   }
 }

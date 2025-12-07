@@ -14,6 +14,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   late TextEditingController emailController;
   late TextEditingController passwordController;
   late TextEditingController displayNameController;
+  late TextEditingController usernameController;
   bool isSignupMode = false;
   bool obscurePassword = true;
 
@@ -23,6 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     emailController = TextEditingController();
     passwordController = TextEditingController();
     displayNameController = TextEditingController();
+    usernameController = TextEditingController();
   }
 
   @override
@@ -30,6 +32,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     emailController.dispose();
     passwordController.dispose();
     displayNameController.dispose();
+    usernameController.dispose();
     super.dispose();
   }
 
@@ -62,7 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.1),
+                color: Colors.red.withValues(alpha: 0.1),
                 border: Border.all(color: Colors.red),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -77,7 +80,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             style: const TextStyle(color: kDarkText),
             decoration: InputDecoration(
               hintText: 'Email',
-              hintStyle: TextStyle(color: kDarkText.withOpacity(0.5)),
+              hintStyle: TextStyle(color: kDarkText.withValues(alpha: 0.5)),
               filled: true,
               fillColor: kDarkSecondary,
               border: OutlineInputBorder(
@@ -89,13 +92,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             enabled: !authState.isLoading,
           ),
           const SizedBox(height: 16),
-          if (isSignupMode)
+          if (isSignupMode) ...[
             TextField(
               controller: displayNameController,
               style: const TextStyle(color: kDarkText),
               decoration: InputDecoration(
                 hintText: 'Display Name',
-                hintStyle: TextStyle(color: kDarkText.withOpacity(0.5)),
+                hintStyle: TextStyle(color: kDarkText.withValues(alpha: 0.5)),
                 filled: true,
                 fillColor: kDarkSecondary,
                 border: OutlineInputBorder(
@@ -106,14 +109,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
               enabled: !authState.isLoading,
             ),
-          if (isSignupMode) const SizedBox(height: 16),
+            const SizedBox(height: 16),
+            TextField(
+              controller: usernameController,
+              style: const TextStyle(color: kDarkText),
+              decoration: InputDecoration(
+                hintText: 'Username',
+                hintStyle: TextStyle(color: kDarkText.withValues(alpha: 0.5)),
+                filled: true,
+                fillColor: kDarkSecondary,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.all(16),
+              ),
+              enabled: !authState.isLoading,
+            ),
+            const SizedBox(height: 16),
+          ],
           TextField(
             controller: passwordController,
             style: const TextStyle(color: kDarkText),
             obscureText: obscurePassword,
             decoration: InputDecoration(
               hintText: 'Password',
-              hintStyle: TextStyle(color: kDarkText.withOpacity(0.5)),
+              hintStyle: TextStyle(color: kDarkText.withValues(alpha: 0.5)),
               filled: true,
               fillColor: kDarkSecondary,
               border: OutlineInputBorder(
@@ -126,66 +147,95 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   obscurePassword ? Icons.visibility_off : Icons.visibility,
                   color: kDarkAccent,
                 ),
-                onPressed: () =>
-                    setState(() => obscurePassword = !obscurePassword),
+                onPressed: () {
+                  setState(() {
+                    obscurePassword = !obscurePassword;
+                  });
+                },
               ),
             ),
             enabled: !authState.isLoading,
           ),
           const SizedBox(height: 32),
           ElevatedButton(
-            onPressed: authState.isLoading
-                ? null
-                : () async {
-                    if (isSignupMode) {
-                      await ref
-                          .read(authProvider.notifier)
-                          .signup(
-                            emailController.text.trim(),
-                            passwordController.text,
-                            displayNameController.text.trim(),
-                          );
-                    } else {
-                      await ref
-                          .read(authProvider.notifier)
-                          .login(
-                            emailController.text.trim(),
-                            passwordController.text,
-                          );
-                    }
-                    if (mounted && ref.read(authProvider).isAuthenticated) {
-                      Navigator.of(context).pop();
-                    }
-                  },
             style: ElevatedButton.styleFrom(
               backgroundColor: kDarkAccent,
               padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
+            onPressed: authState.isLoading ? null : _handleAuthAction,
             child: authState.isLoading
                 ? const SizedBox(
                     height: 20,
                     width: 20,
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation(kDarkPrimary),
+                      color: kDarkText,
                       strokeWidth: 2,
                     ),
                   )
-                : Text(isSignupMode ? 'SIGN UP' : 'LOGIN'),
+                : Text(
+                    isSignupMode ? 'Sign Up' : 'Login',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: kDarkPrimary,
+                    ),
+                  ),
           ),
           const SizedBox(height: 16),
           TextButton(
             onPressed: authState.isLoading
                 ? null
-                : () => setState(() => isSignupMode = !isSignupMode),
+                : () {
+                    setState(() {
+                      isSignupMode = !isSignupMode;
+                      emailController.clear();
+                      passwordController.clear();
+                      displayNameController.clear();
+                      usernameController.clear();
+                    });
+                  },
             child: Text(
               isSignupMode
                   ? 'Already have an account? Login'
-                  : "Don't have an account? Sign up",
+                  : 'Don\'t have an account? Sign Up',
               style: const TextStyle(color: kDarkAccent),
             ),
           ),
         ],
       ),
     );
+  }
+
+  void _handleAuthAction() {
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Email and password are required')),
+      );
+      return;
+    }
+
+    if (isSignupMode) {
+      final displayName = displayNameController.text.trim();
+      final username = usernameController.text.trim();
+
+      if (displayName.isEmpty || username.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('All fields are required for signup')),
+        );
+        return;
+      }
+
+      ref
+          .read(authProvider.notifier)
+          .signup(email, password, displayName, username);
+    } else {
+      ref.read(authProvider.notifier).login(email, password);
+    }
   }
 }

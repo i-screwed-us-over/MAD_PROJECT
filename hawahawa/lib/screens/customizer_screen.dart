@@ -57,7 +57,7 @@ class CustomizerScreen extends ConsumerWidget {
                   Text(
                     'Value: ${preset.cloudDensity.toStringAsFixed(2)}',
                     style: TextStyle(
-                      color: kDarkText.withOpacity(0.6),
+                      color: kDarkText.withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -91,7 +91,7 @@ class CustomizerScreen extends ConsumerWidget {
                   Text(
                     'Value: ${preset.rainIntensity.toStringAsFixed(2)}',
                     style: TextStyle(
-                      color: kDarkText.withOpacity(0.6),
+                      color: kDarkText.withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -126,7 +126,7 @@ class CustomizerScreen extends ConsumerWidget {
                   Text(
                     'Value: ${preset.windSpeedOverride.toStringAsFixed(0)} km/h',
                     style: TextStyle(
-                      color: kDarkText.withOpacity(0.6),
+                      color: kDarkText.withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -162,7 +162,7 @@ class CustomizerScreen extends ConsumerWidget {
                   Text(
                     'Value: ${preset.particleCount.toStringAsFixed(0)}',
                     style: TextStyle(
-                      color: kDarkText.withOpacity(0.6),
+                      color: kDarkText.withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -196,9 +196,9 @@ class CustomizerScreen extends ConsumerWidget {
                     label: preset.animationSpeed.toStringAsFixed(1),
                   ),
                   Text(
-                    'Value: ${preset.animationSpeed.toStringAsFixed(1)}x',
+                    'Value: ${preset.animationSpeed.toStringAsFixed(2)}',
                     style: TextStyle(
-                      color: kDarkText.withOpacity(0.6),
+                      color: kDarkText.withValues(alpha: 0.6),
                       fontSize: 12,
                     ),
                   ),
@@ -334,7 +334,7 @@ class CustomizerScreen extends ConsumerWidget {
           style: const TextStyle(color: kDarkText),
           decoration: InputDecoration(
             hintText: 'Preset name',
-            hintStyle: TextStyle(color: kDarkText.withOpacity(0.5)),
+            hintStyle: TextStyle(color: kDarkText.withValues(alpha: 0.5)),
             border: const OutlineInputBorder(),
             enabledBorder: const OutlineInputBorder(
               borderSide: BorderSide(color: kDarkAccent),
@@ -369,9 +369,9 @@ class CustomizerScreen extends ConsumerWidget {
   }
 
   Widget _buildRGBSliders(Color color, Function(Color) onColorChanged) {
-    int r = color.red;
-    int g = color.green;
-    int b = color.blue;
+    int r = (color.r * 255.0).round().clamp(0, 255);
+    int g = (color.g * 255.0).round().clamp(0, 255);
+    int b = (color.b * 255.0).round().clamp(0, 255);
 
     return Column(
       children: [
@@ -397,7 +397,7 @@ class CustomizerScreen extends ConsumerWidget {
                   onColorChanged(Color.fromARGB(255, newR.toInt(), g, b));
                 },
                 activeColor: Colors.red,
-                inactiveColor: Colors.red.withOpacity(0.3),
+                inactiveColor: Colors.red.withValues(alpha: 0.3),
               ),
             ),
             SizedBox(
@@ -432,7 +432,7 @@ class CustomizerScreen extends ConsumerWidget {
                   onColorChanged(Color.fromARGB(255, r, newG.toInt(), b));
                 },
                 activeColor: Colors.green,
-                inactiveColor: Colors.green.withOpacity(0.3),
+                inactiveColor: Colors.green.withValues(alpha: 0.3),
               ),
             ),
             SizedBox(
@@ -467,7 +467,7 @@ class CustomizerScreen extends ConsumerWidget {
                   onColorChanged(Color.fromARGB(255, r, g, newB.toInt()));
                 },
                 activeColor: Colors.blue,
-                inactiveColor: Colors.blue.withOpacity(0.3),
+                inactiveColor: Colors.blue.withValues(alpha: 0.3),
               ),
             ),
             SizedBox(

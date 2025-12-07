@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hawahawa/models/settings_model.dart';
@@ -16,9 +17,11 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         backgroundMode: prefs.getInt('backgroundMode') ?? 0,
         autoHideUIDelay: prefs.getInt('autoHideUIDelay') ?? 5,
         apiRefreshFrequency: prefs.getInt('apiRefreshFrequency') ?? 15,
+        skyGradientTop: prefs.getString('skyGradientTop') ?? '1A0B2E',
+        skyGradientBottom: prefs.getString('skyGradientBottom') ?? '8A2BE2',
       );
     } catch (e) {
-      print('Settings load error: $e');
+      debugPrint('Settings load error: $e');
     }
   }
 
@@ -32,8 +35,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       await prefs.setInt('backgroundMode', state.backgroundMode);
       await prefs.setInt('autoHideUIDelay', state.autoHideUIDelay);
       await prefs.setInt('apiRefreshFrequency', state.apiRefreshFrequency);
+      await prefs.setString('skyGradientTop', state.skyGradientTop);
+      await prefs.setString('skyGradientBottom', state.skyGradientBottom);
     } catch (e) {
-      print('Settings save error: $e');
+      debugPrint('Settings save error: $e');
     }
   }
 
@@ -69,6 +74,14 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   void setApiRefreshFrequency(int minutes) {
     state = state.copyWith(apiRefreshFrequency: minutes);
+    _save();
+  }
+
+  void setGradientColors(String topColor, String bottomColor) {
+    state = state.copyWith(
+      skyGradientTop: topColor,
+      skyGradientBottom: bottomColor,
+    );
     _save();
   }
 }

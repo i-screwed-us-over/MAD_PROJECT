@@ -91,7 +91,7 @@ class WeatherDataCard extends StatelessWidget {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
-      color: kDarkAccent.withOpacity(0.1),
+      color: kDarkAccent.withValues(alpha: 0.1),
       child: ExpansionTile(
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

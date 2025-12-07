@@ -23,10 +23,11 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
 
   // 2. ANIMATION CONTROLLERS
   // Controller for the three interactive location selection buttons
-  late final AnimationController _selectionButtonController = AnimationController(
-    duration: const Duration(milliseconds: 150),
-    vsync: this,
-  );
+  late final AnimationController _selectionButtonController =
+      AnimationController(
+        duration: const Duration(milliseconds: 150),
+        vsync: this,
+      );
 
   // Controller for the PROCEED button (used for both press animation and disabled pulse)
   late final AnimationController _proceedButtonController = AnimationController(
@@ -35,13 +36,13 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
   );
 
   // Animation for the pulsing effect when the PROCEED button is disabled
-  late final Animation<double> _disabledPulseAnimation = Tween<double>(
-    begin: 0.8,
-    end: 1.0,
-  ).animate(CurvedAnimation(
-    parent: _proceedButtonController,
-    curve: Curves.easeInOut,
-  ));
+  late final Animation<double> _disabledPulseAnimation =
+      Tween<double>(begin: 0.8, end: 1.0).animate(
+        CurvedAnimation(
+          parent: _proceedButtonController,
+          curve: Curves.easeInOut,
+        ),
+      );
 
   @override
   void initState() {
@@ -56,8 +57,9 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
       _isGpsLoading = true;
     });
 
-    final LocationResult? location =
-        await ref.read(locationProvider.notifier).requestGpsLocation();
+    final LocationResult? location = await ref
+        .read(locationProvider.notifier)
+        .requestGpsLocation();
 
     if (mounted) {
       setState(() {
@@ -102,7 +104,9 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
     if (!mounted) return;
 
     ref.read(locationProvider.notifier).setLocation(location);
-    await ref.read(weatherProvider.notifier).fetchWeather(location);
+    await ref
+        .read(weatherProvider.notifier)
+        .fetchWeather(location.lat, location.lon, location.displayName);
 
     if (!mounted) return;
 
@@ -136,19 +140,19 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                 'Hawa Hawa',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      color: kDarkText,
-                      fontSize: 75,
-                      letterSpacing: 3,
-                    ),
+                  color: kDarkText,
+                  fontSize: 75,
+                  letterSpacing: 3,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
                 'Choose Your Location',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: kDarkText.withOpacity(0.7),
-                      fontSize: 25,
-                    ),
+                  color: kDarkText.withValues(alpha: 0.7),
+                  fontSize: 25,
+                ),
               ),
               const Spacer(flex: 5),
 
@@ -161,9 +165,9 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                       Text(
                         'Selected Location:',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: kDarkText.withOpacity(0.8),
-                              fontWeight: FontWeight.normal,
-                            ),
+                          color: kDarkText.withValues(alpha: 0.8),
+                          fontWeight: FontWeight.normal,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -178,7 +182,7 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                     ],
                   ),
                 ),
-              
+
               // GPS Button (Always visible)
               _buildButton(
                 context,
@@ -228,7 +232,9 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                 disabled: !isProceedEnabled,
                 isInteractive: true, // Mark as interactive for press animation
                 animationController: _proceedButtonController,
-                disabledPulse: isProceedEnabled ? null : _disabledPulseAnimation, // Pass pulse animation when disabled
+                disabledPulse: isProceedEnabled
+                    ? null
+                    : _disabledPulseAnimation, // Pass pulse animation when disabled
               ),
 
               const Spacer(flex: 1),
@@ -253,18 +259,18 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
     // Common styles
     final buttonStyle = ElevatedButton.styleFrom(
       backgroundColor: disabled
-          ? kDarkAccent.withOpacity(0.3)
+          ? kDarkAccent.withValues(alpha: 0.3)
           : (secondary ? kDarkPrimary : kDarkAccent),
-      foregroundColor: disabled ? kDarkText.withOpacity(0.5) : kDarkText,
+      foregroundColor: disabled ? kDarkText.withValues(alpha: 0.5) : kDarkText,
       elevation: disabled ? 0 : (secondary ? 0 : 8),
-      shadowColor: kDarkAccent.withOpacity(0.5),
+      shadowColor: kDarkAccent.withValues(alpha: 0.5),
       padding: const EdgeInsets.symmetric(vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: disabled
-              ? kDarkAccent.withOpacity(0.2)
-              : (secondary ? kDarkAccent.withOpacity(0.5) : Colors.transparent),
+              ? kDarkAccent.withValues(alpha: 0.2)
+              : (secondary ? kDarkAccent.withValues(alpha: 0.5) : Colors.transparent),
           width: 2,
         ),
       ),
@@ -284,7 +290,7 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
               fontSize: 20,
               fontWeight: FontWeight.w800,
               letterSpacing: 1.5,
-              color: disabled ? kDarkText.withOpacity(0.5) : kDarkText,
+              color: disabled ? kDarkText.withValues(alpha: 0.5) : kDarkText,
             ),
           ),
         ),
@@ -304,14 +310,11 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
         animation: disabledPulse,
         builder: (context, child) {
           // Wrap the disabled button in an Opacity widget controlled by the pulse animation
-          return Opacity(
-            opacity: disabledPulse.value,
-            child: button,
-          );
+          return Opacity(opacity: disabledPulse.value, child: button);
         },
       );
     }
-    
+
     // 2. Press-Down Scale Animation for Enabled buttons (Selection and PROCEED)
     if (isInteractive && !disabled) {
       return GestureDetector(
@@ -320,7 +323,10 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
         onTapCancel: () => animationController.reverse(),
         onTap: onPressed,
         child: ScaleTransition(
-          scale: Tween<double>(begin: 1.0, end: 0.95).animate(animationController),
+          scale: Tween<double>(
+            begin: 1.0,
+            end: 0.95,
+          ).animate(animationController),
           child: button,
         ),
       );

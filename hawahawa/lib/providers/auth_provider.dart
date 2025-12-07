@@ -1,7 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:hawahawa/models/user_model.dart';
+import 'package:hawahawa/services/firestore_service.dart';
 
 class AuthState {
   final bool isAuthenticated;
@@ -37,7 +38,7 @@ class AuthState {
 
 class AuthNotifier extends StateNotifier<AuthState> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirestoreService _firestore = FirestoreService();
 
   AuthNotifier() : super(const AuthState()) {
     _initializeAuth();
@@ -46,36 +47,19 @@ class AuthNotifier extends StateNotifier<AuthState> {
   void _initializeAuth() {
     _auth.authStateChanges().listen((User? user) async {
       if (user != null) {
-        // User is logged in - fetch their profile
         try {
-          final docSnapshot = await _firestore
-              .collection('users')
-              .doc(user.uid)
-              .get();
-
-          final userProfile = UserProfile(
-            uid: user.uid,
-            email: user.email ?? '',
-            displayName: user.displayName ?? 'User',
-            username:
-                docSnapshot.data()?['username'] ??
-                'user_${user.uid.substring(0, 6)}',
-            createdAt: DateTime.parse(
-              docSnapshot.data()?['createdAt'] ??
-                  DateTime.now().toIso8601String(),
-            ),
-            selectedLocationId:
-                docSnapshot.data()?['selectedLocationId'] ?? 'default',
-          );
-
-          state = AuthState(
-            isAuthenticated: true,
-            isLoading: false,
-            firebaseUser: user,
-            userProfile: userProfile,
-          );
+          final userProfile = await _firestore.getUserProfile(user.uid);
+          if (userProfile != null) {
+            state = AuthState(
+              isAuthenticated: true,
+              isLoading: false,
+              firebaseUser: user,
+              userProfile: userProfile,
+            );
+          } else {
+            state = const AuthState(isAuthenticated: false);
+          }
         } catch (e) {
-          print('Error fetching user profile: $e');
           state = AuthState(
             isAuthenticated: true,
             isLoading: false,
@@ -89,7 +73,12 @@ class AuthNotifier extends StateNotifier<AuthState> {
     });
   }
 
-  Future<void> signup(String email, String password, String displayName) async {
+  Future<void> signup(
+    String email,
+    String password,
+    String displayName,
+    String username,
+  ) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
       final userCredential = await _auth.createUserWithEmailAndPassword(
@@ -97,26 +86,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
         password: password,
       );
 
-      // Update display name
       await userCredential.user?.updateDisplayName(displayName);
 
-      // Create user profile in Firestore
+      await _firestore.createUserProfile(
+        userCredential.user!.uid,
+        email,
+        displayName,
+        username,
+      );
+
       final userProfile = UserProfile(
         uid: userCredential.user!.uid,
         email: email,
         displayName: displayName,
-        username: displayName.toLowerCase().replaceAll(' ', '_'),
+        username: username,
         createdAt: DateTime.now(),
-        selectedLocationId: 'default',
+        selectedLocationId: null,
       );
-
-      await _firestore.collection('users').doc(userCredential.user!.uid).set({
-        'email': email,
-        'displayName': displayName,
-        'username': userProfile.username,
-        'createdAt': DateTime.now().toIso8601String(),
-        'selectedLocationId': 'default',
-      });
 
       state = AuthState(
         isAuthenticated: true,
@@ -135,7 +121,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
       state = state.copyWith(isLoading: false, error: errorMessage);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Signup error: $e');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Signup error: ${e.toString()}',
+      );
     }
   }
 
@@ -147,32 +136,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
         password: password,
       );
 
-      // Fetch user profile from Firestore
-      final docSnapshot = await _firestore
-          .collection('users')
-          .doc(userCredential.user!.uid)
-          .get();
-
-      final userProfile = UserProfile(
-        uid: userCredential.user!.uid,
-        email: email,
-        displayName: userCredential.user!.displayName ?? 'User',
-        username:
-            docSnapshot.data()?['username'] ??
-            'user_${userCredential.user!.uid.substring(0, 6)}',
-        createdAt: DateTime.parse(
-          docSnapshot.data()?['createdAt'] ?? DateTime.now().toIso8601String(),
-        ),
-        selectedLocationId:
-            docSnapshot.data()?['selectedLocationId'] ?? 'default',
+      final userProfile = await _firestore.getUserProfile(
+        userCredential.user!.uid,
       );
 
-      state = AuthState(
-        isAuthenticated: true,
-        isLoading: false,
-        firebaseUser: userCredential.user,
-        userProfile: userProfile,
-      );
+      if (userProfile != null) {
+        state = AuthState(
+          isAuthenticated: true,
+          isLoading: false,
+          firebaseUser: userCredential.user,
+          userProfile: userProfile,
+        );
+      } else {
+        state = state.copyWith(
+          isLoading: false,
+          error: 'User profile not found',
+        );
+      }
     } on FirebaseAuthException catch (e) {
       String errorMessage = 'Login failed';
       if (e.code == 'user-not-found') {
@@ -184,7 +164,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       }
       state = state.copyWith(isLoading: false, error: errorMessage);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Login error: $e');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Login error: ${e.toString()}',
+      );
     }
   }
 
@@ -194,7 +177,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
       await _auth.signOut();
       state = const AuthState(isAuthenticated: false);
     } catch (e) {
-      state = state.copyWith(isLoading: false, error: 'Logout error: $e');
+      state = state.copyWith(
+        isLoading: false,
+        error: 'Logout error: ${e.toString()}',
+      );
     }
   }
 
@@ -202,7 +188,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
     if (state.firebaseUser == null) return;
 
     try {
-      await _firestore.collection('users').doc(state.firebaseUser!.uid).update({
+      await _firestore.updateUserProfile(state.firebaseUser!.uid, {
         'selectedLocationId': locationId,
       });
 
@@ -211,7 +197,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
       );
       state = state.copyWith(userProfile: updatedProfile);
     } catch (e) {
-      print('Error updating location: $e');
+      debugPrint('Error updating location: $e');
     }
   }
 }

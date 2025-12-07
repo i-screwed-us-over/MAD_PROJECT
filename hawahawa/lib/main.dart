@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hawahawa/constants/colors.dart';
-import 'package:hawahawa/screens/splash_screen.dart';
+import 'package:hawahawa/screens/auth_wrapper.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
@@ -11,7 +11,6 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   SystemChrome.setPreferredOrientations([
@@ -19,46 +18,11 @@ void main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  ServicesBinding.instance.keyboard.addHandler(_globalKeyHandler);
-
-  runApp(const ProviderScope(child: PixelWeatherApp()));
+  runApp(const ProviderScope(child: HawaHawaApp()));
 }
 
-bool _globalKeyHandler(KeyEvent event) {
-  if (event is KeyDownEvent) {
-    final isCtrlPressed =
-        HardwareKeyboard.instance.isControlPressed ||
-        HardwareKeyboard.instance.isMetaPressed;
-    final isDeleteKey =
-        event.logicalKey == LogicalKeyboardKey.delete ||
-        event.logicalKey == LogicalKeyboardKey.backspace;
-
-    if (isCtrlPressed && isDeleteKey) {
-      _performGlobalDebugReset();
-      return true;
-    }
-  }
-  return false;
-}
-
-Future<void> _performGlobalDebugReset() async {
-  try {
-    final navigator = navigatorKey.currentState;
-    if (navigator != null) {
-      navigator.pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => const SplashScreen(reset: true),
-        ),
-        (route) => false,
-      );
-    }
-  } catch (e) {
-    debugPrint('Error during global reset: $e');
-  }
-}
-
-class PixelWeatherApp extends ConsumerWidget {
-  const PixelWeatherApp({super.key});
+class HawaHawaApp extends ConsumerWidget {
+  const HawaHawaApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,7 +32,7 @@ class PixelWeatherApp extends ConsumerWidget {
       themeMode: ThemeMode.dark,
       theme: _appTheme,
       navigatorKey: navigatorKey,
-      home: const SplashScreen(reset: false),
+      home: const AuthWrapper(),
     );
   }
 }

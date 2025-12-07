@@ -119,7 +119,13 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
         // Initialize location provider with saved location
         ref.read(locationProvider.notifier).setLocation(savedLocation);
         // Fetch weather data before navigating
-        await ref.read(weatherProvider.notifier).fetchWeather(savedLocation);
+        await ref
+            .read(weatherProvider.notifier)
+            .fetchWeather(
+              savedLocation.lat,
+              savedLocation.lon,
+              savedLocation.displayName,
+            );
         _navigateToWeather();
       } else {
         print('[ROUTING] No saved location -> StartupScreen');

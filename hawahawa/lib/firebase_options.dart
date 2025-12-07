@@ -29,45 +29,49 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBwrzecVEJiNDJsVaVPPNTyBXg7HxnMXxA',
-    appId: '1:491525592414:web:5f8f8f8f8f8f8f8f',
-    messagingSenderId: '491525592414',
-    projectId: 'hawa-hawa-final',
-    authDomain: 'hawa-hawa-final.firebaseapp.com',
-    storageBucket: 'hawa-hawa-final.firebasestorage.app',
+    apiKey: 'AIzaSyAXQf_h7DyI2D7illBOARH1Gg3XOcQxq3k',
+    appId: '1:146438217654:web:897b8c08e01842a8b9ab17',
+    messagingSenderId: '146438217654',
+    projectId: 'qafh-mad-project',
+    authDomain: 'qafh-mad-project.firebaseapp.com',
+    storageBucket: 'qafh-mad-project.firebasestorage.app',
+    measurementId: 'G-VND8ZC2VS6',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBwrzecVEJiNDJsVaVPPNTyBXg7HxnMXxA',
-    appId: '1:491525592414:android:ab55f6b05f7c5a29bbabcf',
-    messagingSenderId: '491525592414',
-    projectId: 'hawa-hawa-final',
-    storageBucket: 'hawa-hawa-final.firebasestorage.app',
+    apiKey: 'AIzaSyBAV6uutMycjR7iolZFklOM3x51rDt62Dk',
+    appId: '1:146438217654:android:010474e888dffaceb9ab17',
+    messagingSenderId: '146438217654',
+    projectId: 'qafh-mad-project',
+    storageBucket: 'qafh-mad-project.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyBwrzecVEJiNDJsVaVPPNTyBXg7HxnMXxA',
-    appId: '1:491525592414:ios:5f8f8f8f8f8f8f8f',
-    messagingSenderId: '491525592414',
-    projectId: 'hawa-hawa-final',
-    storageBucket: 'hawa-hawa-final.firebasestorage.app',
+    apiKey: 'AIzaSyCju8i_YbPhZBSTW6ENzjk_q_f5ghRYu6s',
+    appId: '1:146438217654:ios:015a72080ee95d6db9ab17',
+    messagingSenderId: '146438217654',
+    projectId: 'qafh-mad-project',
+    storageBucket: 'qafh-mad-project.firebasestorage.app',
     iosBundleId: 'com.example.hawahawa',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyBwrzecVEJiNDJsVaVPPNTyBXg7HxnMXxA',
-    appId: '1:491525592414:ios:5f8f8f8f8f8f8f8f',
-    messagingSenderId: '491525592414',
-    projectId: 'hawa-hawa-final',
-    storageBucket: 'hawa-hawa-final.firebasestorage.app',
+    apiKey: 'AIzaSyCju8i_YbPhZBSTW6ENzjk_q_f5ghRYu6s',
+    appId: '1:146438217654:ios:015a72080ee95d6db9ab17',
+    messagingSenderId: '146438217654',
+    projectId: 'qafh-mad-project',
+    storageBucket: 'qafh-mad-project.firebasestorage.app',
     iosBundleId: 'com.example.hawahawa',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBwrzecVEJiNDJsVaVPPNTyBXg7HxnMXxA',
-    appId: '1:491525592414:windows:5f8f8f8f8f8f8f8f',
-    messagingSenderId: '491525592414',
-    projectId: 'hawa-hawa-final',
-    storageBucket: 'hawa-hawa-final.firebasestorage.app',
+    apiKey: 'AIzaSyAXQf_h7DyI2D7illBOARH1Gg3XOcQxq3k',
+    appId: '1:146438217654:web:bc0aafcfa66b72b8b9ab17',
+    messagingSenderId: '146438217654',
+    projectId: 'qafh-mad-project',
+    authDomain: 'qafh-mad-project.firebaseapp.com',
+    storageBucket: 'qafh-mad-project.firebasestorage.app',
+    measurementId: 'G-B531HRRDW3',
   );
+
 }

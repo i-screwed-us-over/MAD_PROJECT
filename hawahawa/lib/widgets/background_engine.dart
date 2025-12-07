@@ -61,7 +61,7 @@ class RealtimeWeatherBackground extends StatelessWidget {
               gradient: RadialGradient(
                 center: const Alignment(0.0, -0.2),
                 radius: 1.0,
-                colors: [Colors.transparent, Colors.black.withOpacity(0.25)],
+                colors: [Colors.transparent, Colors.black.withValues(alpha: 0.25)],
                 stops: const [0.7, 1.0],
               ),
             ),

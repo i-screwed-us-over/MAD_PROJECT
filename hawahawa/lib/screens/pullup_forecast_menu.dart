@@ -29,7 +29,7 @@ class PullUpForecastMenu extends ConsumerWidget {
       return Text(
         title,
         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-          color: kDarkText.withOpacity(0.9),
+          color: kDarkText.withValues(alpha: 0.9),
           fontWeight: FontWeight.normal,
           letterSpacing: 2.0,
           fontSize: 16,
@@ -51,7 +51,7 @@ class PullUpForecastMenu extends ConsumerWidget {
         if (weather == null) {
           return Container(
             decoration: BoxDecoration(
-              color: kGlassDark.withOpacity(0.9),
+              color: kGlassDark.withValues(alpha: 0.9),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(30),
               ),
@@ -66,11 +66,11 @@ class PullUpForecastMenu extends ConsumerWidget {
             filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
             child: Container(
               decoration: BoxDecoration(
-                color: kGlassDark.withOpacity(0.9),
+                color: kGlassDark.withValues(alpha: 0.9),
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(30),
                 ),
-                border: Border.all(color: kDarkAccent.withOpacity(0.4)),
+                border: Border.all(color: kDarkAccent.withValues(alpha: 0.4)),
               ),
               child: ListView(
                 controller: scrollController,
@@ -86,7 +86,7 @@ class PullUpForecastMenu extends ConsumerWidget {
                       height: 5,
                       margin: const EdgeInsets.only(bottom: 15),
                       decoration: BoxDecoration(
-                        color: kDarkText.withOpacity(0.4),
+                        color: kDarkText.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(2.5),
                       ),
                     ),
@@ -119,7 +119,7 @@ class PullUpForecastMenu extends ConsumerWidget {
                           margin: const EdgeInsets.only(right: 12),
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: kDarkAccent.withOpacity(0.15),
+                            color: kDarkAccent.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(15),
                           ),
                           child: Column(
@@ -128,14 +128,14 @@ class PullUpForecastMenu extends ConsumerWidget {
                               Text(
                                 timeStr,
                                 style: TextStyle(
-                                  color: kDarkText.withOpacity(0.7),
+                                  color: kDarkText.withValues(alpha: 0.7),
                                   fontSize: 14,
                                   letterSpacing: 0.5,
                                 ),
                               ),
                               Icon(
                                 iconData,
-                                color: kDarkAccent.withOpacity(0.9),
+                                color: kDarkAccent.withValues(alpha: 0.9),
                                 size: 32,
                               ),
                               Text(
@@ -204,14 +204,14 @@ class PullUpForecastMenu extends ConsumerWidget {
                               children: [
                                 Icon(
                                   iconData,
-                                  color: kDarkAccent.withOpacity(0.8),
+                                  color: kDarkAccent.withValues(alpha: 0.8),
                                   size: 24,
                                 ),
                                 const SizedBox(width: 10),
                                 Text(
                                   description,
                                   style: TextStyle(
-                                    color: kDarkText.withOpacity(0.8),
+                                    color: kDarkText.withValues(alpha: 0.8),
                                     fontSize: 20,
                                     fontWeight: FontWeight.w300,
                                     letterSpacing: 0.5,

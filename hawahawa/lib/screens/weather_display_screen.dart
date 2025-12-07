@@ -40,6 +40,16 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
     _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       _refreshWeather();
     });
+    _loadInitialWeather();
+  }
+
+  Future<void> _loadInitialWeather() async {
+    final location = ref.read(locationProvider);
+    if (location != null) {
+      await ref
+          .read(weatherProvider.notifier)
+          .fetchWeather(location.lat, location.lon, location.displayName);
+    }
   }
 
   @override
@@ -56,10 +66,12 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
     try {
       final location = ref.read(locationProvider);
       if (location != null) {
-        await ref.read(weatherProvider.notifier).fetchWeather(location);
+        await ref
+            .read(weatherProvider.notifier)
+            .fetchWeather(location.lat, location.lon, location.displayName);
       }
     } catch (e) {
-      print('Refresh error: $e');
+      debugPrint('Refresh error: $e');
     } finally {
       if (mounted) setState(() => _isRefreshing = false);
     }
@@ -104,7 +116,6 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
     final weather = ref.watch(weatherProvider);
     final settings = ref.watch(settingsProvider);
     final zenMode = ref.watch(zenModeProvider);
-    final isFresh = ref.watch(weatherIsFreshProvider);
 
     return GestureDetector(
       onHorizontalDragEnd: (details) {
@@ -194,48 +205,6 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
                     ],
                   ),
                 ),
-              if (!zenMode)
-                isFresh.when(
-                  data: (fresh) {
-                    if (!fresh && weather != null) {
-                      return Positioned(
-                        top: 12,
-                        left: 12,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(0.8),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.cloud_off,
-                                color: Colors.white,
-                                size: 14,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Offline',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, __) => const SizedBox.shrink(),
-                ),
               if (!zenMode) const PullUpForecastMenu(),
             ],
           ),
@@ -280,11 +249,11 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
         const SizedBox(height: 8),
         Text(
           timeStr,
-          style: TextStyle(color: kDarkText.withOpacity(0.8), fontSize: 18),
+          style: TextStyle(color: kDarkText.withValues(alpha: 0.8), fontSize: 18),
         ),
         Text(
           dateStr,
-          style: TextStyle(color: kDarkText.withOpacity(0.7), fontSize: 16),
+          style: TextStyle(color: kDarkText.withValues(alpha: 0.7), fontSize: 16),
         ),
         const SizedBox(height: 32),
         ClipRRect(
@@ -294,9 +263,9 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: kGlassDark.withOpacity(0.3),
+                color: kGlassDark.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withOpacity(0.1)),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
               ),
               child: Column(
                 children: [
@@ -312,7 +281,7 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
                   Text(
                     current.formatValue('weatherCode', condition),
                     style: TextStyle(
-                      color: kDarkText.withOpacity(0.85),
+                      color: kDarkText.withValues(alpha: 0.85),
                       fontSize: 20,
                     ),
                   ),
@@ -355,7 +324,7 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
       children: [
         Text(
           label,
-          style: TextStyle(color: kDarkText.withOpacity(0.7), fontSize: 14),
+          style: TextStyle(color: kDarkText.withValues(alpha: 0.7), fontSize: 14),
         ),
         const SizedBox(height: 4),
         Text(
@@ -373,9 +342,9 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
   Widget _buildIconButton(IconData icon, VoidCallback? onPressed) {
     return Container(
       decoration: BoxDecoration(
-        color: kGlassDark.withOpacity(0.6),
+        color: kGlassDark.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: kDarkAccent.withOpacity(0.3)),
+        border: Border.all(color: kDarkAccent.withValues(alpha: 0.3)),
       ),
       child: IconButton(
         icon: Icon(icon, color: onPressed != null ? kDarkText : Colors.grey),
