@@ -42,7 +42,6 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
       _refreshWeather();
     });
   }
-  
 
   Future<void> _loadInitialWeather() async {
     if (_hasInitialized) return;
