@@ -30,6 +30,7 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
   late Timer _timer;
   late Timer _refreshTimer;
   bool _isRefreshing = false;
+  bool _hasInitialized = false;
 
   @override
   void initState() {
@@ -40,15 +41,21 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
     _refreshTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       _refreshWeather();
     });
-    _loadInitialWeather();
   }
 
   Future<void> _loadInitialWeather() async {
+    if (_hasInitialized) return;
+    _hasInitialized = true;
+
     final location = ref.read(locationProvider);
     if (location != null) {
-      await ref
-          .read(weatherProvider.notifier)
-          .fetchWeather(location.lat, location.lon, location.displayName);
+      try {
+        await ref
+            .read(weatherProvider.notifier)
+            .fetchWeather(location.lat, location.lon, location.displayName);
+      } catch (e) {
+        debugPrint('Initial weather load error: $e');
+      }
     }
   }
 
@@ -249,11 +256,17 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
         const SizedBox(height: 8),
         Text(
           timeStr,
-          style: TextStyle(color: kDarkText.withValues(alpha: 0.8), fontSize: 18),
+          style: TextStyle(
+            color: kDarkText.withValues(alpha: 0.8),
+            fontSize: 18,
+          ),
         ),
         Text(
           dateStr,
-          style: TextStyle(color: kDarkText.withValues(alpha: 0.7), fontSize: 16),
+          style: TextStyle(
+            color: kDarkText.withValues(alpha: 0.7),
+            fontSize: 16,
+          ),
         ),
         const SizedBox(height: 32),
         ClipRRect(
@@ -324,7 +337,10 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
       children: [
         Text(
           label,
-          style: TextStyle(color: kDarkText.withValues(alpha: 0.7), fontSize: 14),
+          style: TextStyle(
+            color: kDarkText.withValues(alpha: 0.7),
+            fontSize: 14,
+          ),
         ),
         const SizedBox(height: 4),
         Text(

@@ -381,6 +381,62 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 24),
+          // Reset Button
+          ScenePanel(
+            minWidth: double.infinity,
+            minHeight: 80,
+            showBorder: true,
+            borderWidth: 1,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) => AlertDialog(
+                      backgroundColor: kDarkSecondary,
+                      title: const Text('Reset App?'),
+                      content: const Text(
+                        'This will clear your location and reset all settings to defaults.',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Cancel'),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            await ref
+                                .read(locationProvider.notifier)
+                                .resetDebugData();
+                            if (context.mounted) {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('App reset successfully'),
+                                ),
+                              );
+                            }
+                          },
+                          child: const Text(
+                            'Reset',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reset Location & Settings'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent.withValues(alpha: 0.3),
+                  foregroundColor: Colors.red,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
