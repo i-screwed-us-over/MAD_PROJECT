@@ -42,6 +42,7 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
       _refreshWeather();
     });
   }
+  
 
   Future<void> _loadInitialWeather() async {
     if (_hasInitialized) return;
@@ -123,6 +124,12 @@ class _WeatherDisplayScreenState extends ConsumerState<WeatherDisplayScreen> {
     final weather = ref.watch(weatherProvider);
     final settings = ref.watch(settingsProvider);
     final zenMode = ref.watch(zenModeProvider);
+    final location = ref.watch(locationProvider);
+
+    // Trigger initial weather load when location becomes available
+    if (location != null && !_hasInitialized) {
+      Future.microtask(() => _loadInitialWeather());
+    }
 
     return GestureDetector(
       onHorizontalDragEnd: (details) {

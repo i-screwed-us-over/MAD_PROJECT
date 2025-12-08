@@ -7,6 +7,7 @@ import 'package:hawahawa/providers/weather_provider.dart';
 import 'package:hawahawa/screens/weather_display_screen.dart';
 import 'package:hawahawa/screens/map_picker_screen.dart';
 import 'package:hawahawa/screens/search_location_screen.dart';
+import 'package:hawahawa/screens/login_screen.dart';
 
 class StartupScreen extends ConsumerStatefulWidget {
   const StartupScreen({super.key});
@@ -17,25 +18,20 @@ class StartupScreen extends ConsumerStatefulWidget {
 
 class _StartupScreenState extends ConsumerState<StartupScreen>
     with TickerProviderStateMixin {
-  // 1. STATE TRACKING
   bool _isGpsLoading = false;
   LocationResult? _detectedLocation;
 
-  // 2. ANIMATION CONTROLLERS
-  // Controller for the three interactive location selection buttons
   late final AnimationController _selectionButtonController =
       AnimationController(
         duration: const Duration(milliseconds: 150),
         vsync: this,
       );
 
-  // Controller for the PROCEED button (used for both press animation and disabled pulse)
   late final AnimationController _proceedButtonController = AnimationController(
     duration: const Duration(milliseconds: 1000),
     vsync: this,
   );
 
-  // Animation for the pulsing effect when the PROCEED button is disabled
   late final Animation<double> _disabledPulseAnimation =
       Tween<double>(begin: 0.8, end: 1.0).animate(
         CurvedAnimation(
@@ -47,31 +43,49 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
   @override
   void initState() {
     super.initState();
-    // Start the pulsing animation loop immediately
     _proceedButtonController.repeat(reverse: true);
+    _checkExistingLocation();
   }
 
-  // Function to handle GPS button press
+  Future<void> _checkExistingLocation() async {
+    final location = await ref.read(locationProvider.notifier).loadSavedLocation();
+    if (location != null && mounted) {
+      setState(() {
+        _detectedLocation = location;
+      });
+    }
+  }
+
   Future<void> _handleGpsLocation() async {
     setState(() {
       _isGpsLoading = true;
     });
 
-    final LocationResult? location = await ref
-        .read(locationProvider.notifier)
-        .requestGpsLocation();
+    try {
+      final LocationResult? location = await ref
+          .read(locationProvider.notifier)
+          .requestGpsLocation();
 
-    if (mounted) {
-      setState(() {
-        _isGpsLoading = false;
-        if (location != null) {
-          _detectedLocation = location;
-        }
-      });
+      if (mounted) {
+        setState(() {
+          _isGpsLoading = false;
+          if (location != null) {
+            _detectedLocation = location;
+          }
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isGpsLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('GPS Error: $e')),
+        );
+      }
     }
   }
 
-  // Function to handle map selection
   Future<void> _handleMapSelection() async {
     final LocationResult? location = await Navigator.of(context)
         .push<LocationResult?>(
@@ -85,7 +99,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
     }
   }
 
-  // Function to handle search location
   Future<void> _handleSearchLocation() async {
     final LocationResult? location = await Navigator.of(context)
         .push<LocationResult?>(
@@ -99,20 +112,28 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
     }
   }
 
-  // Function to handle proceeding to weather screen
   Future<void> _proceedToWeather(LocationResult location) async {
     if (!mounted) return;
 
     ref.read(locationProvider.notifier).setLocation(location);
-    await ref
-        .read(weatherProvider.notifier)
-        .fetchWeather(location.lat, location.lon, location.displayName);
+    
+    try {
+      await ref
+          .read(weatherProvider.notifier)
+          .fetchWeather(location.lat, location.lon, location.displayName);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (c) => const WeatherDisplayScreen()),
-    );
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (c) => const WeatherDisplayScreen()),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Weather fetch error: $e')),
+        );
+      }
+    }
   }
 
   @override
@@ -156,7 +177,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
               ),
               const Spacer(flex: 5),
 
-              // LOCATION STATUS DISPLAY (Always visible if a location is selected)
               if (_detectedLocation != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20.0),
@@ -183,7 +203,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                   ),
                 ),
 
-              // GPS Button (Always visible)
               _buildButton(
                 context,
                 icon: Icons.my_location,
@@ -193,7 +212,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                 animationController: _selectionButtonController,
               ),
 
-              // Map Selection Button (Always visible)
               Padding(
                 padding: const EdgeInsets.only(top: 20.0),
                 child: _buildButton(
@@ -206,7 +224,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                 ),
               ),
 
-              // Search Location Button (Always visible)
               Padding(
                 padding: const EdgeInsets.only(top: 20.0),
                 child: _buildButton(
@@ -221,7 +238,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
 
               const Spacer(flex: 2),
 
-              // PROCEED TO WEATHER Button (Now has its own animation logic)
               _buildButton(
                 context,
                 icon: isProceedEnabled ? Icons.cloud : Icons.lock,
@@ -230,11 +246,30 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
                     ? () => _proceedToWeather(_detectedLocation!)
                     : null,
                 disabled: !isProceedEnabled,
-                isInteractive: true, // Mark as interactive for press animation
+                isInteractive: true,
                 animationController: _proceedButtonController,
                 disabledPulse: isProceedEnabled
                     ? null
-                    : _disabledPulseAnimation, // Pass pulse animation when disabled
+                    : _disabledPulseAnimation,
+              ),
+
+              const Spacer(flex: 1),
+
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (c) => const LoginScreen()),
+                  );
+                },
+                icon: const Icon(Icons.person, color: kDarkAccent),
+                label: Text(
+                  'LOGIN / SIGN UP',
+                  style: TextStyle(
+                    color: kDarkAccent,
+                    fontSize: 16,
+                    letterSpacing: 1,
+                  ),
+                ),
               ),
 
               const Spacer(flex: 1),
@@ -256,7 +291,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
     bool disabled = false,
     bool isInteractive = false,
   }) {
-    // Common styles
     final buttonStyle = ElevatedButton.styleFrom(
       backgroundColor: disabled
           ? kDarkAccent.withValues(alpha: 0.3)
@@ -276,7 +310,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
       ),
     );
 
-    // Common child widget
     final buttonChild = Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -297,25 +330,21 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
       ],
     );
 
-    // Create the button widget
     final button = ElevatedButton(
       onPressed: onPressed,
       style: buttonStyle,
       child: buttonChild,
     );
 
-    // 1. Disabled Pulse Animation for PROCEED button
     if (disabled && disabledPulse != null) {
       return AnimatedBuilder(
         animation: disabledPulse,
         builder: (context, child) {
-          // Wrap the disabled button in an Opacity widget controlled by the pulse animation
           return Opacity(opacity: disabledPulse.value, child: button);
         },
       );
     }
 
-    // 2. Press-Down Scale Animation for Enabled buttons (Selection and PROCEED)
     if (isInteractive && !disabled) {
       return GestureDetector(
         onTapDown: (_) => animationController.forward(),
@@ -332,7 +361,6 @@ class _StartupScreenState extends ConsumerState<StartupScreen>
       );
     }
 
-    // 3. Fallback for non-interactive disabled buttons
     return button;
   }
 }

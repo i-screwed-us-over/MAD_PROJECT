@@ -1,18 +1,90 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:hawahawa/constants/colors.dart';
 import 'package:hawahawa/providers/settings_provider.dart';
 import 'package:hawahawa/providers/location_provider.dart';
 import 'package:hawahawa/widgets/scene_panel.dart';
 import 'package:hawahawa/screens/map_picker_screen.dart';
 import 'package:hawahawa/screens/search_location_screen.dart';
+import 'package:hawahawa/screens/splash_screen.dart';
+import 'package:hawahawa/main.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
+  Future<void> _resetApp(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) => AlertDialog(
+        backgroundColor: kDarkSecondary,
+        title: const Text('Reset App?', style: TextStyle(color: kDarkText)),
+        content: const Text(
+          'This will clear ALL data including:\n\n'
+          '• Your saved location\n'
+          '• All settings\n'
+          '• Authentication (will be logged out)\n'
+          '• Cached weather data\n'
+          '• Custom presets\n\n'
+          'The app will restart from the beginning.',
+          style: TextStyle(color: kDarkText),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel', style: TextStyle(color: kDarkText)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(
+              backgroundColor: Colors.red.withValues(alpha: 0.2),
+            ),
+            child: const Text(
+              'Reset Everything',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.clear();
+
+        if (context.mounted) {
+          navigatorKey.currentState?.pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (c) => const SplashScreen(reset: true),
+            ),
+            (Route<dynamic> route) => false,
+          );
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('App reset successfully'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      } catch (e) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Reset error: $e'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
+    final location = ref.watch(locationProvider);
 
     return Scaffold(
       backgroundColor: kDarkPrimary,
@@ -23,6 +95,44 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (location != null)
+            ScenePanel(
+              minWidth: double.infinity,
+              minHeight: 80,
+              showBorder: true,
+              borderWidth: 1,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.location_on, color: kDarkAccent),
+                        const SizedBox(width: 12),
+                        const Text(
+                          'Current Location:',
+                          style: TextStyle(
+                            color: kDarkText,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      location.displayName,
+                      style: TextStyle(
+                        color: kDarkText.withValues(alpha: 0.8),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 16),
           ScenePanel(
             minWidth: double.infinity,
             minHeight: 120,
@@ -279,7 +389,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 24),
           const Text(
             'LOCATION MANAGEMENT',
             style: TextStyle(
@@ -382,7 +492,15 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
-          // Reset Button
+          const Text(
+            'DANGER ZONE',
+            style: TextStyle(
+              color: Colors.red,
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 12),
           ScenePanel(
             minWidth: double.infinity,
             minHeight: 80,
@@ -391,52 +509,19 @@ class SettingsScreen extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: ElevatedButton.icon(
-                onPressed: () async {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) => AlertDialog(
-                      backgroundColor: kDarkSecondary,
-                      title: const Text('Reset App?'),
-                      content: const Text(
-                        'This will clear your location and reset all settings to defaults.',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context),
-                          child: const Text('Cancel'),
-                        ),
-                        TextButton(
-                          onPressed: () async {
-                            await ref
-                                .read(locationProvider.notifier)
-                                .resetDebugData();
-                            if (context.mounted) {
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('App reset successfully'),
-                                ),
-                              );
-                            }
-                          },
-                          child: const Text(
-                            'Reset',
-                            style: TextStyle(color: Colors.red),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.refresh),
-                label: const Text('Reset Location & Settings'),
+                onPressed: () => _resetApp(context, ref),
+                icon: const Icon(Icons.restore),
+                label: const Text('RESET APP (Clear All Data)'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.redAccent.withValues(alpha: 0.3),
+                  backgroundColor: Colors.red.withValues(alpha: 0.3),
                   foregroundColor: Colors.red,
+                  side: const BorderSide(color: Colors.red, width: 2),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
               ),
             ),
           ),
+          const SizedBox(height: 24),
         ],
       ),
     );
